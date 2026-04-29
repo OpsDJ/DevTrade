@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>程序开发交易工作台</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">D</div>
+        <div>
+          <strong>DevTrade</strong>
+          <span>开发交易管理</span>
+        </div>
+      </div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="dashboard" type="button">工作台</button>
+        <button class="nav-item" data-view="requests" type="button">需求池</button>
+        <button class="nav-item" data-view="workers" type="button">Worker</button>
+        <button class="nav-item" data-view="delivery" type="button">交付验收</button>
+      </nav>
+      <div class="sidebar-note">
+        <span>今日重点</span>
+        <strong id="sidebarFocus">0 个交付待确认</strong>
+      </div>
+    </aside>
+
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">程序设计需求交易平台</p>
+          <h1>需求、派单、进度、交付一站式管理</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="ghost-button" id="resetDemo" type="button">重置示例</button>
+          <button class="primary-button" id="openRequestModal" type="button">新建需求</button>
+        </div>
+      </header>
+
+      <section class="metrics" aria-label="运营指标">
+        <article class="metric">
+          <span>总需求</span>
+          <strong id="metricTotal">0</strong>
+          <small>含报价、开发和交付中项目</small>
+        </article>
+        <article class="metric">
+          <span>开发中</span>
+          <strong id="metricActive">0</strong>
+          <small>已派给 worker 的项目</small>
+        </article>
+        <article class="metric">
+          <span>待交付</span>
+          <strong id="metricDelivery">0</strong>
+          <small>等待客户验收</small>
+        </article>
+        <article class="metric">
+          <span>预计收入</span>
+          <strong id="metricRevenue">¥0</strong>
+          <small>按当前需求预算汇总</small>
+        </article>
+      </section>
+
+      <section class="toolbar">
+        <div class="search-box">
+          <span aria-hidden="true">⌕</span>
+          <input id="searchInput" type="search" placeholder="搜索需求、客户、worker" />
+        </div>
+        <div class="segmented" role="tablist" aria-label="需求状态筛选">
+          <button class="segment active" data-filter="all" type="button">全部</button>
+          <button class="segment" data-filter="待报价" type="button">待报价</button>
+          <button class="segment" data-filter="开发中" type="button">开发中</button>
+          <button class="segment" data-filter="待验收" type="button">待验收</button>
+          <button class="segment" data-filter="已完成" type="button">已完成</button>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <div class="panel main-panel">
+          <div class="panel-header">
+            <div>
+              <h2>需求列表</h2>
+              <p>从客户提交到派单交付的完整流程</p>
+            </div>
+            <select id="sortSelect" aria-label="排序">
+              <option value="priority">按优先级</option>
+              <option value="deadline">按截止日期</option>
+              <option value="budget">按预算</option>
+            </select>
+          </div>
+          <div class="request-list" id="requestList"></div>
+        </div>
+
+        <aside class="panel detail-panel">
+          <div class="panel-header">
+            <div>
+              <h2>需求详情</h2>
+              <p id="detailHint">选择一条需求查看派单与交付</p>
+            </div>
+          </div>
+          <div id="detailView" class="detail-empty">暂无选中需求</div>
+        </aside>
+      </section>
+
+      <section class="worker-board">
+        <div class="panel-header">
+          <div>
+            <h2>Worker 工作负载</h2>
+            <p>根据技能、接单数和完成率分配任务</p>
+          </div>
+        </div>
+        <div class="worker-grid" id="workerGrid"></div>
+      </section>
+    </main>
+
+    <dialog id="requestModal">
+      <form method="dialog" class="modal-card" id="requestForm">
+        <div class="modal-header">
+          <div>
+            <h2>新建程序需求</h2>
+            <p>记录客户需求后，可立即指定 worker 或放入待报价池。</p>
+          </div>
+          <button class="icon-button" id="closeRequestModal" value="cancel" type="button" aria-label="关闭">×</button>
+        </div>
+        <div class="form-grid">
+          <label>
+            需求标题
+            <input name="title" required placeholder="例如：跨境电商订单管理系统" />
+          </label>
+          <label>
+            客户名称
+            <input name="client" required placeholder="客户或公司名称" />
+          </label>
+          <label>
+            预算
+            <input name="budget" type="number" min="500" step="100" required placeholder="12000" />
+          </label>
+          <label>
+            截止日期
+            <input name="deadline" type="date" required />
+          </label>
+          <label>
+            优先级
+            <select name="priority">
+              <option>高</option>
+              <option selected>中</option>
+              <option>低</option>
+            </select>
+          </label>
+          <label>
+            指定 worker
+            <select name="worker" id="workerSelect"></select>
+          </label>
+          <label class="full">
+            技术标签
+            <input name="tags" placeholder="Vue, Node.js, 支付接口" />
+          </label>
+          <label class="full">
+            需求描述
+            <textarea name="description" rows="4" required placeholder="描述业务目标、核心页面、接口、交付标准"></textarea>
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button class="ghost-button" value="cancel" type="button" id="cancelRequest">取消</button>
+          <button class="primary-button" value="default" type="submit">创建需求</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
